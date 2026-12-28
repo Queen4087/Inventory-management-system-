@@ -18,13 +18,16 @@ Route::middleware('auth:sanctum')->group(function () {
     
     // Admin Only
     Route::middleware('role:Admin')->group(function () {
-        Route::apiResource('categories', \App\Http\Controllers\CategoryController::class);
+        Route::apiResource('users', \App\Http\Controllers\UserController::class)->only(['index', 'store', 'update']);
+        Route::apiResource('categories', \App\Http\Controllers\CategoryController::class)->except('index');
         Route::apiResource('suppliers', \App\Http\Controllers\SupplierController::class);
         Route::apiResource('products', \App\Http\Controllers\ProductController::class)->only('destroy');
     });
 
     // Admin & Staff
     Route::middleware('role:Admin,Staff')->group(function () {
+        // The product form needs the category list.
+        Route::get('categories', [\App\Http\Controllers\CategoryController::class, 'index']);
         Route::apiResource('products', \App\Http\Controllers\ProductController::class)->only(['store', 'update']);
         Route::get('reports/profit-loss', [\App\Http\Controllers\ReportController::class, 'profitLoss']);
     });

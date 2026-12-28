@@ -53,6 +53,12 @@ const router = createRouter({
           component: () => import('../views/reports/Reports.vue')
         },
         {
+          path: 'users',
+          name: 'users',
+          component: () => import('../views/users/Users.vue'),
+          meta: { role: 'Admin' }
+        },
+        {
           path: 'settings',
           name: 'settings',
           component: () => import('../views/settings/Settings.vue'),

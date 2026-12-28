@@ -42,6 +42,13 @@ return [
     'debug' => (bool) env('APP_DEBUG', false),
 
     /*
+    | Trust X-Real-IP only on Railway, whose edge sets it. Railway defines
+    | RAILWAY_ENVIRONMENT_ID in every deployment.
+    */
+
+    'trust_real_ip_header' => (bool) env('RAILWAY_ENVIRONMENT_ID'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------

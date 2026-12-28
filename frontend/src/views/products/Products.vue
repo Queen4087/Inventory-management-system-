@@ -224,6 +224,7 @@ const deleteProduct = async (id) => {
 
 onMounted(() => {
   fetchProducts()
-  fetchCategories()
+  // Only people who can add or edit products may (and need to) list categories.
+  if (canEdit.value) fetchCategories()
 })
 </script>

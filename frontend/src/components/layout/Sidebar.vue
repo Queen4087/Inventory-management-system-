@@ -62,6 +62,7 @@ const navigation = computed(() => {
   if (authStore.isAdmin) {
     items.push({ name: 'categories', label: t('nav.categories'), href: '/categories' })
     items.push({ name: 'suppliers', label: t('nav.suppliers'), href: '/suppliers' })
+    items.push({ name: 'users', label: t('nav.users'), href: '/users' })
   }
 
   items.push({ name: 'sales', label: t('nav.sales'), href: '/sales' })

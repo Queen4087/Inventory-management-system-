@@ -51,7 +51,7 @@ php artisan key:generate
 # Set up the database (SQLite)
 # Note: Ensure DB_CONNECTION=sqlite in .env
 touch database/database.sqlite
-php artisan migrate --seed
+php artisan migrate
 
 # Start the API server
 php artisan serve
@@ -74,12 +74,16 @@ npm run dev
 
 ---
 
-## 🔐 Default Credentials
+## 🔐 First Administrator
 
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Admin** | `admin@example.com` | `password123` |
-| **Staff** | `staff@example.com` | `password123` |
+There are no default accounts. After running the migrations, create the first administrator interactively:
+
+```bash
+cd backend
+php artisan admin:create
+```
+
+The administrator then creates other accounts on the **Users** page.
 
 ---
 

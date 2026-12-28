@@ -1,11 +1,12 @@
 <template>
   <div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md flex justify-end mb-4"><LanguageSwitcher /></div>
     <div class="sm:mx-auto sm:w-full sm:max-w-md">
       <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-        Sign in to your account
+        {{ t('login.title') }}
       </h2>
       <p class="mt-2 text-center text-sm text-gray-600">
-        Smart Inventory Management System
+        {{ t('login.subtitle') }}
       </p>
     </div>
 
@@ -18,7 +19,7 @@
           </div>
 
           <Input 
-            label="Email address" 
+            :label="t('login.email')" 
             v-model="email" 
             type="email" 
             required 
@@ -26,7 +27,7 @@
           />
 
           <Input 
-            label="Password" 
+            :label="t('login.password')" 
             v-model="password" 
             type="password" 
             required 
@@ -37,18 +38,18 @@
             <div class="flex items-center">
               <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
               <label for="remember-me" class="ml-2 block text-sm text-gray-900">
-                Remember me
+                {{ t('login.remember') }}
               </label>
             </div>
             <div class="text-sm">
               <button type="button" @click="showResetHelp = !showResetHelp" class="font-medium text-blue-600 hover:text-blue-500">
-                Forgot your password?
+                {{ t('login.forgot') }}
               </button>
             </div>
           </div>
 
           <p v-if="showResetHelp" class="text-sm text-gray-600">
-            Password reset by email is not set up. Contact the person who manages this system.
+            {{ t('login.resetHelp') }}
           </p>
 
           <div>
@@ -57,14 +58,14 @@
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
-              Sign in
+              {{ t('login.submit') }}
             </Button>
           </div>
 
           <div class="mt-4 text-center text-xs text-gray-500 bg-gray-50 p-3 rounded border border-gray-100">
-            <p class="font-semibold mb-1">Demo Credentials:</p>
-            <p>Admin: admin@example.com / password123</p>
-            <p>Staff: staff@example.com / password123</p>
+            <p class="font-semibold mb-1">{{ t('login.demo') }}</p>
+            <p>{{ t('login.admin') }}: admin@example.com / password123</p>
+            <p>{{ t('login.staff') }}: staff@example.com / password123</p>
           </div>
           
         </form>
@@ -76,10 +77,13 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import LanguageSwitcher from '../../components/LanguageSwitcher.vue'
 import { useAuthStore } from '../../stores/auth'
 import Input from '../../components/ui/Input.vue'
 import Button from '../../components/ui/Button.vue'
 
+const { t } = useI18n()
 const email = ref('')
 const password = ref('')
 const errorMessage = ref('')
@@ -98,11 +102,11 @@ const handleLogin = async () => {
     router.push({ name: 'dashboard' })
   } catch (error) {
     if (error.response && error.response.status === 422) {
-        errorMessage.value = error.response.data.message || 'Invalid credentials'
+        errorMessage.value = error.response.data.message || t('login.invalid')
     } else if (error.response && error.response.status === 429) {
-        errorMessage.value = 'Too many sign-in attempts. Wait a minute and try again.'
+        errorMessage.value = t('login.tooMany')
     } else {
-        errorMessage.value = 'An error occurred during sign in.'
+        errorMessage.value = t('login.error')
     }
   } finally {
     isLoading.value = false

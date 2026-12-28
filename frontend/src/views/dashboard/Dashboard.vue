@@ -2,8 +2,8 @@
   <div class="space-y-6">
     <div class="flex items-center justify-between">
       <div>
-        <h2 class="text-2xl font-bold text-gray-900">Dashboard</h2>
-        <p class="text-sm text-gray-500">Welcome back! Here's your business overview</p>
+        <h2 class="text-2xl font-bold text-gray-900">{{ t('dashboard.title') }}</h2>
+        <p class="text-sm text-gray-500">{{ t('dashboard.subtitle') }}</p>
       </div>
     </div>
 
@@ -11,7 +11,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-500">Total Products</p>
+          <p class="text-sm font-medium text-gray-500">{{ t('dashboard.totalProducts') }}</p>
           <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.total_products }}</p>
         </div>
         <div class="p-3 bg-blue-50 text-blue-600 rounded-lg">
@@ -22,7 +22,7 @@
       </div>
       <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-500">Today's Revenue</p>
+          <p class="text-sm font-medium text-gray-500">{{ t('dashboard.todaysRevenue') }}</p>
           <p class="text-2xl font-bold text-gray-900 mt-1">${{ Number(stats.todays_revenue || 0).toFixed(2) }}</p>
         </div>
         <div class="p-3 bg-green-50 text-green-600 rounded-lg">
@@ -33,7 +33,7 @@
       </div>
       <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-500">Low Stock Items</p>
+          <p class="text-sm font-medium text-gray-500">{{ t('dashboard.lowStockItems') }}</p>
           <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.low_stock_items }}</p>
         </div>
         <div class="p-3 bg-orange-50 text-orange-600 rounded-lg">
@@ -44,7 +44,7 @@
       </div>
       <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
         <div>
-          <p class="text-sm font-medium text-gray-500">Today's Sales</p>
+          <p class="text-sm font-medium text-gray-500">{{ t('dashboard.todaysSales') }}</p>
           <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.todays_sales }}</p>
         </div>
         <div class="p-3 bg-purple-50 text-purple-600 rounded-lg">
@@ -61,19 +61,19 @@
         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
-        <h3 class="text-lg font-bold">Low Stock Alert</h3>
+        <h3 class="text-lg font-bold">{{ t('dashboard.lowStockAlert') }}</h3>
       </div>
-      <p class="text-sm text-orange-700 mb-4">{{ lowStockProducts.length }} product(s) are running low on stock</p>
+      <p class="text-sm text-orange-700 mb-4">{{ t('dashboard.lowStockCount', { count: lowStockProducts.length }) }}</p>
       
       <div class="bg-white rounded-lg shadow-sm border border-orange-100 divide-y divide-orange-50">
         <div v-for="product in lowStockProducts" :key="product.id" class="p-4 flex items-center justify-between">
           <div>
             <p class="font-medium text-gray-900">{{ product.name }}</p>
-            <p class="text-xs text-gray-500">SKU: {{ product.sku }}</p>
+            <p class="text-xs text-gray-500">{{ t('dashboard.sku') }}: {{ product.sku }}</p>
           </div>
           <div class="text-right">
-            <p class="font-bold text-red-600">{{ product.quantity }} units</p>
-            <p class="text-xs text-gray-500">Min: {{ product.minimum_stock_level }}</p>
+            <p class="font-bold text-red-600">{{ t('dashboard.units', { count: product.quantity }) }}</p>
+            <p class="text-xs text-gray-500">{{ t('dashboard.min') }}: {{ product.minimum_stock_level }}</p>
           </div>
         </div>
       </div>
@@ -84,8 +84,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import api from '../../utils/axios'
 
+const { t } = useI18n()
 const stats = ref({
   total_products: 0,
   low_stock_items: 0,

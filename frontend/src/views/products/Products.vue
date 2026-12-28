@@ -5,7 +5,7 @@
         <h2 class="text-2xl font-bold text-gray-900">Products</h2>
         <p class="text-sm text-gray-500">Manage your product inventory</p>
       </div>
-      <Button @click="openCreateModal">
+      <Button v-if="canEdit" @click="openCreateModal">
         <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
@@ -42,7 +42,7 @@
               <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Price</th>
               <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Stock</th>
               <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-              <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+              <th v-if="canEdit" class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
@@ -75,13 +75,13 @@
                   {{ product.quantity <= product.minimum_stock_level ? 'Low Stock' : 'In Stock' }}
                 </span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <td v-if="canEdit" class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <button @click="openEditModal(product)" class="text-blue-600 hover:text-blue-900 mr-4">
                   <svg class="h-5 w-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </button>
-                <button @click="deleteProduct(product.id)" class="text-red-600 hover:text-red-900">
+                <button v-if="authStore.isAdmin" @click="deleteProduct(product.id)" class="text-red-600 hover:text-red-900">
                   <svg class="h-5 w-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
@@ -89,7 +89,7 @@
               </td>
             </tr>
             <tr v-if="filteredProducts.length === 0">
-              <td colspan="7" class="px-6 py-8 text-center text-gray-500">No products found matching your search.</td>
+              <td :colspan="canEdit ? 7 : 6" class="px-6 py-8 text-center text-gray-500">No products found matching your search.</td>
             </tr>
           </tbody>
         </table>
@@ -129,9 +129,13 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import api from '../../utils/axios'
+import { useAuthStore } from '../../stores/auth'
 import Button from '../../components/ui/Button.vue'
 import Input from '../../components/ui/Input.vue'
 import Modal from '../../components/ui/Modal.vue'
+
+const authStore = useAuthStore()
+const canEdit = computed(() => authStore.isAdmin || authStore.isStaff)
 
 const products = ref([])
 const categories = ref([])

@@ -10,7 +10,8 @@ class SaleItem extends Model
     use HasFactory;
 
     protected $fillable = [
-        'sale_id', 'product_id', 'quantity', 'unit_price', 'subtotal'
+        'sale_id', 'product_id', 'quantity', 'unit_price', 'subtotal',
+        'product_name', 'product_sku', 'unit_cost'
     ];
 
     public function sale()

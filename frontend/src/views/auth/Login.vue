@@ -41,11 +41,15 @@
               </label>
             </div>
             <div class="text-sm">
-              <a href="#" class="font-medium text-blue-600 hover:text-blue-500">
+              <button type="button" @click="showResetHelp = !showResetHelp" class="font-medium text-blue-600 hover:text-blue-500">
                 Forgot your password?
-              </a>
+              </button>
             </div>
           </div>
+
+          <p v-if="showResetHelp" class="text-sm text-gray-600">
+            Password reset by email is not set up. Contact the person who manages this system.
+          </p>
 
           <div>
             <Button type="submit" class="w-full flex justify-center" :disabled="isLoading">
@@ -80,6 +84,7 @@ const email = ref('')
 const password = ref('')
 const errorMessage = ref('')
 const isLoading = ref(false)
+const showResetHelp = ref(false)
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -94,6 +99,8 @@ const handleLogin = async () => {
   } catch (error) {
     if (error.response && error.response.status === 422) {
         errorMessage.value = error.response.data.message || 'Invalid credentials'
+    } else if (error.response && error.response.status === 429) {
+        errorMessage.value = 'Too many sign-in attempts. Wait a minute and try again.'
     } else {
         errorMessage.value = 'An error occurred during sign in.'
     }

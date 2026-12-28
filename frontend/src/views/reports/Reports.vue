@@ -1,22 +1,14 @@
 <template>
   <div class="space-y-8 pb-12">
     <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div>
-        <h2 class="text-3xl font-black text-gray-900 tracking-tight">Reports & Analytics</h2>
-        <p class="text-gray-500 font-medium">Business insights and performance metrics</p>
-      </div>
-      <div class="flex items-center bg-white p-1 rounded-2xl shadow-sm border border-gray-100">
-          <button 
-            @click="timeRange = '7'" 
-            :class="['px-4 py-2 text-sm font-bold rounded-xl transition-all', timeRange === '7' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'text-gray-500 hover:bg-gray-50']"
-          >7 Days</button>
-          <button 
-            @click="timeRange = '30'" 
-            :class="['px-4 py-2 text-sm font-bold rounded-xl transition-all', timeRange === '30' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'text-gray-500 hover:bg-gray-50']"
-          >30 Days</button>
-      </div>
+    <div>
+      <h2 class="text-3xl font-black text-gray-900 tracking-tight">Reports & Analytics</h2>
+      <p class="text-gray-500 font-medium">Business insights and performance metrics</p>
     </div>
+
+    <ProfitLossReport v-if="authStore.isAdmin || authStore.isStaff" />
+
+    <h3 class="text-2xl font-black text-gray-900 pt-4">All-time overview</h3>
 
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -161,8 +153,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted } from 'vue'
 import api from '../../utils/axios'
+import { useAuthStore } from '../../stores/auth'
+import ProfitLossReport from './ProfitLossReport.vue'
 import {
   Chart as ChartJS,
   Title,
@@ -192,7 +186,8 @@ ChartJS.register(
   Filler
 )
 
-const timeRange = ref('7') // '7' or '30'
+const authStore = useAuthStore()
+
 const stats = ref({
   total_revenue: 0,
   total_sales: 0,
@@ -318,7 +313,6 @@ const barOptions = {
 }
 
 onMounted(fetchAllReportData)
-watch(timeRange, fetchAllReportData)
 </script>
 
 <style scoped>

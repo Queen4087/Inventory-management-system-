@@ -262,6 +262,7 @@ const saveMovement = async () => {
     }
   } catch (err) {
     console.error(err)
+    alert(err.response?.data?.message || 'Error recording movement')
   } finally {
     isSaving.value = false
   }

@@ -109,4 +109,78 @@ class ReportController extends Controller
 
         return response()->json($products);
     }
+
+    /**
+     * Profit or loss for a date range: total, per product, and per day.
+     * Profit is sales revenue minus the purchase cost of the items sold.
+     */
+    public function profitLoss(Request $request)
+    {
+        $validated = $request->validate([
+            'from' => 'required|date_format:Y-m-d',
+            'to' => 'required|date_format:Y-m-d|after_or_equal:from',
+            'timezone' => 'nullable|timezone:all_with_bc',
+        ]);
+
+        // Days are the user's calendar days, while timestamps are stored in the app timezone.
+        $appTimezone = config('app.timezone');
+        $timezone = $validated['timezone'] ?? $appTimezone;
+        $start = Carbon::parse($validated['from'], $timezone)->startOfDay()->setTimezone($appTimezone);
+        $end = Carbon::parse($validated['to'], $timezone)->addDay()->startOfDay()->setTimezone($appTimezone);
+
+        $sales = Sale::with('items')
+            ->where('created_at', '>=', $start)
+            ->where('created_at', '<', $end)
+            ->orderBy('created_at')
+            ->get();
+
+        $lines = $sales->flatMap(fn (Sale $sale) => $sale->items->map(fn ($item) => [
+            'date' => $sale->created_at->copy()->setTimezone($timezone)->toDateString(),
+            // Deleted products have no id any more, so fall back to the recorded SKU.
+            'key' => $item->product_id ? 'id:'.$item->product_id : 'sku:'.$item->product_sku,
+            'name' => $item->product_name ?? 'Deleted product',
+            'sku' => $item->product_sku,
+            'quantity' => (int) $item->quantity,
+            // Money is added up in cents to avoid floating point drift.
+            'revenue' => (int) round($item->subtotal * 100),
+            'cost' => $item->unit_cost === null ? null : (int) round($item->unit_cost * 100) * $item->quantity,
+        ]));
+
+        $days = $lines->groupBy('date')->sortKeysDesc()->map(fn ($dayLines, $date) => [
+            'date' => $date,
+            ...$this->totals($dayLines),
+            'items' => $this->byProduct($dayLines),
+        ])->values();
+
+        return response()->json([
+            'summary' => ['sales_count' => $sales->count(), ...$this->totals($lines)],
+            'items' => $this->byProduct($lines),
+            'days' => $days,
+        ]);
+    }
+
+    private function byProduct($lines)
+    {
+        return $lines->groupBy('key')->map(fn ($group, $key) => [
+            'key' => $key,
+            'name' => $group->last()['name'],
+            'sku' => $group->last()['sku'],
+            ...$this->totals($group),
+        ])->sortByDesc('revenue')->values();
+    }
+
+    private function totals($lines): array
+    {
+        // Lines without a recorded cost count towards revenue but not towards profit.
+        $costed = $lines->whereNotNull('cost');
+        $hasCost = $costed->isNotEmpty() || $lines->isEmpty();
+
+        return [
+            'units_sold' => $lines->sum('quantity'),
+            'units_without_cost' => $lines->whereNull('cost')->sum('quantity'),
+            'revenue' => $lines->sum('revenue') / 100,
+            'cost' => $hasCost ? $costed->sum('cost') / 100 : null,
+            'profit' => $hasCost ? ($costed->sum('revenue') - $costed->sum('cost')) / 100 : null,
+        ];
+    }
 }

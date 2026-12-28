@@ -63,6 +63,9 @@ const navigation = computed(() => {
   items.push({ name: 'sales', label: 'Sales', href: '/sales' })
   items.push({ name: 'stock-movements', label: 'Stock Movements', href: '/stock-movements' })
   items.push({ name: 'reports', label: 'Reports', href: '/reports' })
+  if (authStore.isAdmin || authStore.isStaff) {
+    items.push({ name: 'settings', label: 'Settings', href: '/settings' })
+  }
 
   // Mock icons for simplicity, in production would use heroicons or similar properly mounted
   return items.map(item => ({ ...item, icon: 'svg' }))

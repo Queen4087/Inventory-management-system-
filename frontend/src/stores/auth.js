@@ -38,6 +38,14 @@ export const useAuthStore = defineStore('auth', {
         localStorage.removeItem('user')
       }
     },
+    async updateProfile(payload) {
+      const response = await api.put('/profile', payload)
+      this.user = response.data
+      localStorage.setItem('user', JSON.stringify(this.user))
+    },
+    async updatePassword(payload) {
+      await api.put('/password', payload)
+    },
     async fetchUser() {
       try {
         const response = await api.get('/user')

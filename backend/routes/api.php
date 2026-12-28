@@ -4,22 +4,35 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+
+    // Account settings (own account only)
+    Route::middleware(['role:Admin,Staff', 'throttle:6,1'])->group(function () {
+        Route::put('/profile', [\App\Http\Controllers\ProfileController::class, 'update']);
+        Route::put('/password', [\App\Http\Controllers\ProfileController::class, 'updatePassword']);
+    });
     
     // Admin Only
     Route::middleware('role:Admin')->group(function () {
         Route::apiResource('categories', \App\Http\Controllers\CategoryController::class);
         Route::apiResource('suppliers', \App\Http\Controllers\SupplierController::class);
+        Route::apiResource('products', \App\Http\Controllers\ProductController::class)->only('destroy');
     });
 
     // Admin & Staff
+    Route::middleware('role:Admin,Staff')->group(function () {
+        Route::apiResource('products', \App\Http\Controllers\ProductController::class)->only(['store', 'update']);
+        Route::get('reports/profit-loss', [\App\Http\Controllers\ReportController::class, 'profitLoss']);
+    });
+
+    // Admin, Staff & Cashier
     Route::middleware('role:Admin,Staff,Cashier')->group(function () {
         Route::get('products/low-stock', [\App\Http\Controllers\ProductController::class, 'lowStock']);
-        Route::apiResource('products', \App\Http\Controllers\ProductController::class);
+        Route::apiResource('products', \App\Http\Controllers\ProductController::class)->only(['index', 'show']);
 
         Route::get('reports/dashboard', [\App\Http\Controllers\ReportController::class, 'dashboardStats']);
         Route::get('reports/daily-sales', [\App\Http\Controllers\ReportController::class, 'dailySales']);

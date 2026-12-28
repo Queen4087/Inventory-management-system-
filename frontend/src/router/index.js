@@ -51,6 +51,12 @@ const router = createRouter({
           path: 'reports',
           name: 'reports',
           component: () => import('../views/reports/Reports.vue')
+        },
+        {
+          path: 'settings',
+          name: 'settings',
+          component: () => import('../views/settings/Settings.vue'),
+          meta: { roles: ['Admin', 'Staff'] }
         }
       ]
     }
@@ -66,7 +72,8 @@ router.beforeEach((to, from, next) => {
     next({ name: 'dashboard' })
   } else {
     // Check role based authorization
-    if (to.meta.role && authStore.user?.role?.name !== to.meta.role) {
+    const role = authStore.user?.role?.name
+    if ((to.meta.role && role !== to.meta.role) || (to.meta.roles && !to.meta.roles.includes(role))) {
       next({ name: 'dashboard' }) // Redirect back to dashboard if not authorized
     } else {
       next()

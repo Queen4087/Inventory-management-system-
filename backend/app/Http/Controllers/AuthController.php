@@ -24,6 +24,13 @@ class AuthController extends Controller
             ]);
         }
 
+        // Checked after the password, so only the account owner learns it is disabled.
+        if (! $user->isActive()) {
+            throw ValidationException::withMessages([
+                'email' => ['This account has been disabled. Contact your administrator.'],
+            ]);
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([

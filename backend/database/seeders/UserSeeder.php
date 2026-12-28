@@ -2,39 +2,16 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class UserSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Creates nothing. Accounts must never have passwords that are written
+     * down in the repository; use `php artisan admin:create` instead.
      */
     public function run(): void
     {
-        $adminRole = \App\Models\Role::where('name', 'Admin')->first();
-        $staffRole = \App\Models\Role::where('name', 'Staff')->first();
-
-        if ($adminRole) {
-            \App\Models\User::firstOrCreate(
-                ['email' => 'admin@example.com'],
-                [
-                    'name' => 'System Admin',
-                    'password' => \Illuminate\Support\Facades\Hash::make('password123'),
-                    'role_id' => $adminRole->id,
-                ]
-            );
-        }
-
-        if ($staffRole) {
-            \App\Models\User::firstOrCreate(
-                ['email' => 'staff@example.com'],
-                [
-                    'name' => 'Store Staff',
-                    'password' => \Illuminate\Support\Facades\Hash::make('password123'),
-                    'role_id' => $staffRole->id,
-                ]
-            );
-        }
+        $this->command?->warn('No users seeded. Run "php artisan admin:create" to create the first administrator.');
     }
 }

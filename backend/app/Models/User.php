@@ -31,6 +31,15 @@ class User extends Authenticatable
     }
 
     /**
+     * Only an explicit false disables an account, so sign-in keeps working
+     * between a deploy and the migration that adds the column.
+     */
+    public function isActive(): bool
+    {
+        return $this->is_active !== false;
+    }
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>
@@ -50,6 +59,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 }

@@ -23,7 +23,8 @@
             v-model="email" 
             type="email" 
             required 
-            placeholder="admin@example.com" 
+            placeholder="you@company.com" 
+            autocomplete="username" 
           />
 
           <Input 
@@ -32,6 +33,7 @@
             type="password" 
             required 
             placeholder="••••••••" 
+            autocomplete="current-password" 
           />
 
           <div class="flex items-center justify-between">
@@ -60,12 +62,6 @@
               </svg>
               {{ t('login.submit') }}
             </Button>
-          </div>
-
-          <div class="mt-4 text-center text-xs text-gray-500 bg-gray-50 p-3 rounded border border-gray-100">
-            <p class="font-semibold mb-1">{{ t('login.demo') }}</p>
-            <p>{{ t('login.admin') }}: admin@example.com / password123</p>
-            <p>{{ t('login.staff') }}: staff@example.com / password123</p>
           </div>
           
         </form>

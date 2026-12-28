@@ -46,6 +46,9 @@ class SaleController extends Controller
 
                 $sale->items()->create([
                     'product_id' => $product->id,
+                    'product_name' => $product->name,
+                    'product_sku' => $product->sku,
+                    'unit_cost' => $product->purchase_price,
                     'quantity' => $itemData['quantity'],
                     'unit_price' => $product->selling_price,
                     'subtotal' => $subtotal,

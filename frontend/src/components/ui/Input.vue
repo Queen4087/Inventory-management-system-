@@ -9,6 +9,7 @@
       :placeholder="placeholder"
       :required="required"
       :disabled="disabled"
+      :autocomplete="autocomplete"
     />
   </div>
 </template>
@@ -23,7 +24,8 @@ defineProps({
   },
   placeholder: String,
   required: Boolean,
-  disabled: Boolean
+  disabled: Boolean,
+  autocomplete: String
 })
 defineEmits(['update:modelValue'])
 </script>

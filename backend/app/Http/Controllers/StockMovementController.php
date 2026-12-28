@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class StockMovementController extends Controller
 {
@@ -25,14 +26,17 @@ class StockMovementController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated) {
-            $movement = StockMovement::create($validated);
-
-            $product = Product::find($validated['product_id']);
+            $product = Product::whereKey($validated['product_id']);
             if ($validated['type'] === 'in') {
                 $product->increment('quantity', $validated['quantity']);
-            } else {
-                $product->decrement('quantity', $validated['quantity']);
+            } elseif (! $product->where('quantity', '>=', $validated['quantity'])->decrement('quantity', $validated['quantity'])) {
+                // The stock check is part of the UPDATE, so concurrent requests cannot oversell.
+                throw ValidationException::withMessages([
+                    'quantity' => 'Not enough stock for this movement.',
+                ]);
             }
+
+            $movement = StockMovement::create($validated);
 
             return response()->json($movement->load('product'), 201);
         });

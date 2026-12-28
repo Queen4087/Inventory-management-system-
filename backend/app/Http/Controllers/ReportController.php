@@ -32,25 +32,33 @@ class ReportController extends Controller
         $days = $request->query('days', 7);
         $startDate = Carbon::today()->subDays($days - 1);
 
+        $date = $this->formatCreatedAt('%Y-%m-%d');
+
         $sales = Sale::where('created_at', '>=', $startDate)
-            ->selectRaw("strftime('%Y-%m-%d', created_at) as date, SUM(total_amount) as total, COUNT(id) as count")
+            ->selectRaw("{$date} as date, SUM(total_amount) as total, COUNT(id) as count")
             ->groupBy('date')
             ->orderBy('date')
-            ->get();
+            ->get()
+            ->each(fn ($row) => $row->total = (float) $row->total);
 
         return response()->json($sales);
     }
 
     public function monthlyRevenue()
     {
-        $results = Sale::selectRaw("strftime('%Y', created_at) as year, strftime('%m', created_at) as month, SUM(total_amount) as total")
+        $year = $this->formatCreatedAt('%Y');
+        $month = $this->formatCreatedAt('%m');
+
+        $results = Sale::selectRaw("{$year} as year, {$month} as month, SUM(total_amount) as total")
             ->groupBy('year', 'month')
             ->orderBy('year', 'desc')
             ->orderBy('month', 'desc')
             ->limit(12)
             ->get()
             ->reverse()
-            ->values();
+            ->values()
+            // MySQL returns SUM() of a decimal as a string, SQLite as a number.
+            ->each(fn ($row) => $row->total = (float) $row->total);
 
         return response()->json($results);
     }
@@ -182,5 +190,15 @@ class ReportController extends Controller
             'cost' => $hasCost ? $costed->sum('cost') / 100 : null,
             'profit' => $hasCost ? ($costed->sum('revenue') - $costed->sum('cost')) / 100 : null,
         ];
+    }
+
+    /**
+     * SQL that formats created_at. SQLite and MySQL name this function differently.
+     */
+    private function formatCreatedAt(string $format): string
+    {
+        return Sale::query()->getConnection()->getDriverName() === 'sqlite'
+            ? "strftime('{$format}', created_at)"
+            : "DATE_FORMAT(created_at, '{$format}')";
     }
 }
